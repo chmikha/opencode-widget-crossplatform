@@ -3,7 +3,8 @@
 import base64, json, os, subprocess, sys, tempfile, threading, time
 import urllib.request, urllib.error
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
-    QTextEdit, QLineEdit, QPushButton, QLabel, QComboBox, QDialog, QCheckBox, QFileDialog, QListWidget)
+    QTextEdit, QLineEdit, QPushButton, QLabel, QComboBox, QDialog, QCheckBox, QFileDialog,
+    QListWidget, QScrollArea)
 from PySide6.QtCore import Qt, Signal, QObject, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 
@@ -309,7 +310,7 @@ class Widget(QWidget):
     # --- settings ---
     def open_settings(self):
         d = QDialog(self); d.setWindowTitle("Settings")
-        f = QFormLayout(d)
+        inner = QWidget(); f = QFormLayout(inner)
         mcp = QCheckBox("Enable MCP servers")
         plugins = QCheckBox("Enable plugins")
         minimal = QCheckBox("Minimalist mode")
@@ -324,7 +325,11 @@ class Widget(QWidget):
         if idx >= 0: lang.setCurrentIndex(idx)
         lang.currentIndexChanged.connect(lambda i: setattr(self, "stt_lang", lang.itemData(i)) or self._save())
         f.addRow("Voice language", lang)
-        d.exec()
+        sc = QScrollArea(); sc.setWidget(inner); sc.setWidgetResizable(True)
+        sc.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        lay = QVBoxLayout(d); lay.addWidget(sc)
+        d.resize(320, 400); d.exec()
 
     def _toggle_mcp(self, on):
         try:
