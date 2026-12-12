@@ -103,6 +103,7 @@ class Widget(QWidget):
         self.agent = st.get("agent") or "build"
         self.cwd = st.get("dir") or os.path.expanduser("~")
         self.minimal = False
+        self.stt_lang = st.get("stt_lang", "en-US")
         self.api = Api()
         self.sig = Signals()
         self.sig.reply.connect(self._append_ai)
@@ -272,7 +273,7 @@ class Widget(QWidget):
             r = sr.Recognizer()
             with sr.AudioFile(path) as src:
                 audio = r.record(src)
-            text = r.recognize_google(audio)
+            text = r.recognize_google(audio, language=self.stt_lang)
             self.sig.stt.emit(text + " ")
         except Exception as e:
             self.sig.stt_err.emit(str(e))
@@ -316,6 +317,13 @@ class Widget(QWidget):
         minimal.toggled.connect(lambda on: self.set_minimal(on))
         for w in (mcp, plugins, minimal):
             f.addRow(w)
+        lang = QComboBox()
+        for code, label in [("en-US","English"),("fr-FR","French"),("ar-SA","Arabic")]:
+            lang.addItem(label, code)
+        idx = lang.findData(self.stt_lang)
+        if idx >= 0: lang.setCurrentIndex(idx)
+        lang.currentIndexChanged.connect(lambda i: setattr(self, "stt_lang", lang.itemData(i)) or self._save())
+        f.addRow("Voice language", lang)
         d.exec()
 
     def _toggle_mcp(self, on):
@@ -355,7 +363,7 @@ class Widget(QWidget):
     def _save(self):
         g = self.geometry()
         save_state({"sid": self.sid, "model": self.model, "agent": self.agent, "dir": self.cwd,
-                    "w": g.width(), "h": g.height(), "x": g.x(), "y": g.y()})
+                    "w": g.width(), "h": g.height(), "x": g.x(), "y": g.y(), "stt_lang": self.stt_lang})
 
 
 if __name__ == "__main__":
