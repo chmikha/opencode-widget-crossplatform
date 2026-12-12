@@ -328,6 +328,9 @@ class Widget(QWidget):
         sc = QScrollArea(); sc.setWidget(inner); sc.setWidgetResizable(True)
         sc.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
         sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        sc.setStyleSheet("QScrollBar:vertical { background: rgba(255,255,255,0.10); width: 12px; border-radius: 6px; }"
+                         "QScrollBar::handle:vertical { background: rgba(255,255,255,0.45); border-radius: 6px; min-height: 24px; }"
+                         "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }")
         inner.setMinimumHeight(500)
         lay = QVBoxLayout(d); lay.addWidget(sc)
         d.resize(320, 400); d.exec()
