@@ -119,10 +119,16 @@ class Widget(QWidget):
         lay = QVBoxLayout(self.panel); lay.setContentsMargins(8, 8, 8, 8); lay.setSpacing(6)
         root.addWidget(self.panel)
 
+        head_row = QHBoxLayout()
         self.header = QLabel("⠿  ⚡ OpenCode")
         self.header.setStyleSheet("color:#4ade80;font-weight:bold;font-size:13px;padding:2px;")
         self.header.mousePressEvent = self._hp; self.header.mouseMoveEvent = self._hm
-        lay.addWidget(self.header)
+        head_row.addWidget(self.header, 1)
+        self.settings_btn = QPushButton("⚙"); self.settings_btn.setFixedWidth(32)
+        self.settings_btn.clicked.connect(self.open_settings)
+        head_row.addWidget(self.settings_btn)
+        self.header_w = QWidget(); self.header_w.setLayout(head_row)
+        lay.addWidget(self.header_w)
 
         toolbar = QHBoxLayout()
         self.model_box = QComboBox(); self.model_box.currentTextChanged.connect(self._set_model)
@@ -332,7 +338,7 @@ class Widget(QWidget):
 
     def set_minimal(self, on):
         self.minimal = bool(on)
-        for w in (self.header, self.toolbar_w, self.chat, self.status_lbl):
+        for w in (self.header_w, self.toolbar_w, self.chat, self.status_lbl):
             w.setVisible(not self.minimal)
         self.resize(300, 56) if self.minimal else self.resize(430, 600)
 
