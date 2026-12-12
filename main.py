@@ -326,7 +326,7 @@ class Widget(QWidget):
         lang.currentIndexChanged.connect(lambda i: setattr(self, "stt_lang", lang.itemData(i)) or self._save())
         f.addRow("Voice language", lang)
         sc = QScrollArea(); sc.setWidget(inner); sc.setWidgetResizable(True)
-        sc.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        sc.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
         sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         inner.setMinimumHeight(500)
         lay = QVBoxLayout(d); lay.addWidget(sc)
